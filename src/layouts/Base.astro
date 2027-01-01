@@ -23,7 +23,6 @@ const organization = {
   name: site.name,
   legalName: site.legalName || undefined,
   url: Astro.site,
-  email: site.email,
   foundingDate: '2003',
   founder: { '@type': 'Person', name: site.founder },
   logo: new URL('/assets/images/favicon/android-chrome-512x512.png', Astro.site),
@@ -78,7 +77,7 @@ const organization = {
       <a class="brand" href="/" aria-label="Epicserve home"><Logo /></a>
       <nav aria-label="Main">
         <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
-        <a href={`mailto:${site.email}`}>Contact</a>
+        <a href="/contact/" aria-current={path === '/contact/' ? 'page' : undefined}>Contact</a>
         <button id="theme" type="button" hidden aria-label="Dark mode" aria-pressed="false">
           <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
             <path class="light-only" d="M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z" />
@@ -95,8 +94,7 @@ const organization = {
       <span>© {new Date().getFullYear()} {site.legalName || site.name}</span>
       <nav aria-label="Footer">
         <a href="/writing/">Writing</a>
-        <a href={site.github}>GitHub</a>
-        <a href={`mailto:${site.email}`}>Contact</a>
+        <a href="/contact/" aria-current={path === '/contact/' ? 'page' : undefined}>Contact</a>
       </nav>
     </footer>
   </body>

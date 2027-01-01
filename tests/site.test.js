@@ -42,7 +42,7 @@ test('every published page and its local resources exist and match the sitemap',
     const path = '/' + name.replace(/index\.html$/, '');
     const html = read('/' + name);
     expect(html).toContain(`rel="canonical" href="${origin}${path}"`);
-    pages.push(origin + path);
+    if (!html.includes('name="robots" content="noindex"')) pages.push(origin + path);
     for (const [, link] of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
       expect(existsSync('dist' + file(link)), path + ' links to ' + link).toBe(true);
     }
@@ -57,4 +57,19 @@ test('drafts, Liquid markup and unredacted connection strings stay out of the bu
     expect(name).not.toContain('django-datetime-cheatsheet');
     expect(text).not.toMatch(/django-datetime-cheatsheet|Django Datetime Cheatsheet|{% (highlight|raw)|postgres:\/\/[^: ]+:\w+@/);
   }
+});
+
+test('contact stays in the browser and the private inbox is absent even from feeds and scripts', () => {
+  for (const name of readdirSync('dist', { recursive: true })) {
+    if (!/\.(html|xml|js|json|txt)$/.test(name)) continue;
+    const content = read('/' + name);
+    expect(content).not.toMatch(/mailto:|@epicserve\.com/i);
+    if (name.endsWith('.html')) {
+      const footer = content.split('<footer')[1];
+      expect(footer).toContain('href="/contact/"');
+      expect(footer).not.toContain('github.com');
+    }
+  }
+  expect(read('/contact/index.html')).toContain('action="https://contact.epicserve.com/" method="post"');
+  expect(read('/sitemap-0.xml')).not.toContain('/contact/sent/');
 });

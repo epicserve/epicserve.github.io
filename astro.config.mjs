@@ -8,6 +8,7 @@ export default defineConfig({
   build: { format: 'preserve' },
   integrations: [
     sitemap({
+      filter: url => !url.endsWith('/contact/sent') && !url.endsWith('/contact/sent/'),
       // The integration supplies extensionless routes even with format: 'preserve'.
       serialize(item) {
         const { pathname } = new URL(item.url);

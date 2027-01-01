@@ -42,3 +42,7 @@ The filename sets the date and slug in the URL. An article defaults to `/writing
 GitHub Pages uses **GitHub Actions** as its source. Pull requests run checks and build the site. Pushes to `main` also deploy the tested `dist/` artifact. The Pages workflow can be run manually on `main` to republish. GitHub's Pages settings hold the custom domain `epicserve.com` with HTTPS enforced. The root CNAME file records the domain for the legacy branch setup.
 
 For a routine rollback, revert the faulty change on main and let the workflow publish again. The last Jekyll revision is `c010ecc`. If restoring that site, restore its files before switching Pages back to publishing from the root of main, and retain the custom domain and HTTPS settings.
+
+## Contact
+
+The form posts to the Cloudflare Worker at `https://contact.epicserve.com/`. Its source and domain are managed in the private epicserve-ops repository. Keep the destination in the Worker secret. The Worker only accepts the production origin, so mock the endpoint when testing the form locally. With JavaScript off, successful posts redirect to `/contact/sent/`.

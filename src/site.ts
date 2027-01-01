@@ -2,8 +2,6 @@ export const site = {
   name: 'Epicserve',
   legalName: '',
   founder: 'Brent O’Connor',
-  email: 'brent@epicserve.com',
-  github: 'https://github.com/epicserve',
   djangoBaseSite: 'https://github.com/epicserve/django-base-site',
 };
 

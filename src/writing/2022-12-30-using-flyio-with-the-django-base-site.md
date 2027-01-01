@@ -167,7 +167,7 @@ LOGGING = {
    `fly deploy`. This is where I gave up and tried the approach above by using the Django Base Site Dockerfile.
 
 If anyone has any other ideas or can get the Django Base Site working with
-fly.io [please let me know](mailto:brent@epicserve.com).
+fly.io [please let me know](https://epicserve.com/contact/).
 
 ## Conclusions
 
