@@ -43,7 +43,7 @@ As someone who's both learned and taught Django, I've noticed this structure rai
 
 To provide context, let's look at how other modern web frameworks handle project initialization. Laravel, for instance, offers a notably streamlined experience:
 
-<img alt="Laravel New Project Bash Session" src="/assets/images/better-django-experience/laravel-demo.gif" width="100%"/>
+<img alt="Laravel New Project Bash Session" src="/assets/images/better-django-experience/laravel-demo.gif" width="691" height="510" loading="lazy" decoding="async"/>
 
 Laravel places all configuration files in a dedicated `config` directory:
 
@@ -66,7 +66,7 @@ Laravel places all configuration files in a dedicated `config` directory:
 
 Compare this to the current Django experience:
 
-<img alt="Django Start Project Bash Session" src="/assets/images/better-django-experience/django.gif" width="100%"/>
+<img alt="Django Start Project Bash Session" src="/assets/images/better-django-experience/django.gif" width="688" height="509" loading="lazy" decoding="async"/>
 
 The Django CLI experience has some rough edges - error messages aren't consistently formatted, and simple issues like hyphens in project names result in errors rather than automatic conversion to underscores. The resulting structure still uses the project name for configuration files:
 
@@ -94,7 +94,7 @@ DJ Beat Drop offers:
 
 Here's what creating a new Django project with DJ Beat Drop looks like:
 
-<img alt="DJ Beat Drop New Project Bash Session" src="/assets/images/better-django-experience/beatdrop.gif" width="100%"/>
+<img alt="DJ Beat Drop New Project Bash Session" src="/assets/images/better-django-experience/beatdrop.gif" width="688" height="509" loading="lazy" decoding="async"/>
 
 With the defaults the resulting structure looks like this:
 ```bash

@@ -1,3 +1,10 @@
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+}
 :root {
   color-scheme: light;
   --paper: #fafbff;
@@ -43,7 +50,7 @@ header, footer, nav { display: flex; align-items: center; justify-content: space
 header { padding-block: 2.25rem 1.25rem; }
 .brand { width: 10rem; color: var(--heading); }
 nav { gap: 2rem; }
-nav a { text-decoration: none; color: var(--ink); font-weight: 600; }
+nav a { text-decoration: none; color: var(--ink); font-family: var(--display); font-weight: 700; }
 #theme {
   cursor: pointer;
   border: 1px solid var(--line);
@@ -60,6 +67,7 @@ footer { padding-block: 2rem 3rem; border-top: 1px solid var(--line); color: var
 .prose h2, .prose h3 { margin-top: 2em; }
 .prose h3 { font-size: 1.45rem; }
 .prose img { height: auto; }
+.prose img[loading="lazy"] { width: 100%; }
 .prose figure { margin-inline: 0; }
 .prose figcaption { font-size: .88rem; color: var(--muted); margin-top: .5rem; }
 .prose ul, .prose ol { padding-left: 1.3em; }

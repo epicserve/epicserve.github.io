@@ -17,9 +17,8 @@ import { site, products } from '../site';
       {products.map(product =>
         <article style={`--day:${product.background};--night:${product.darkBackground}`}>
           <div class="details">
-            <h3>
-              <img class="light-only" src={product.logo} alt={product.name} />
-              <img class="dark-only" src={product.darkLogo} alt={product.name} />
+            <h3 style={`--logo:url("${product.logo}");--dark-logo:url("${product.darkLogo}")`}>
+              <span>{product.name}</span>
             </h3>
             <p>{product.description}</p>
             <a href={product.url}>Visit {product.name}
@@ -28,7 +27,7 @@ import { site, products } from '../site';
               </svg>
             </a>
           </div>
-          <img class="scene" src={product.artwork} alt="" />
+          <img class="scene" width="600" height="290" src={product.artwork} alt="" />
         </article>
       )}
     </section>
@@ -59,7 +58,17 @@ import { site, products } from '../site';
   }
   article + article { margin-top: 2rem; }
   .details { padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(2rem, 4vw, 3.5rem) 5%; }
-  h3 img { width: clamp(11rem, 18vw, 14rem); }
+  h3 {
+    width: clamp(11rem, 18vw, 14rem);
+    aspect-ratio: 521 / 118;
+    background: var(--logo) left center / contain no-repeat;
+  }
+  :global([data-theme='dark']) h3 { background-image: var(--dark-logo); }
+  h3 span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  @media (forced-colors: active) {
+    h3 { background-image: none !important; }
+    h3 span { position: static; clip-path: none; }
+  }
   .details p { margin-block: 1rem 1.65rem; font-size: clamp(1.06rem, 1.55vw, 1.3rem); line-height: 1.42; }
   .details a {
     display: inline-flex;
@@ -69,17 +78,18 @@ import { site, products } from '../site';
     border-radius: .55rem;
     background: #0b2a38;
     color: white;
-    font-weight: 600;
+    font-family: var(--display);
+    font-weight: 700;
     text-decoration: none;
   }
   .details a:hover { background: #0e7490; }
-  .scene { width: 53%; align-self: end; }
+  .scene { height: auto; width: 53%; align-self: end; }
   :global([data-theme='dark']) article { background: var(--night); color: #effafb; }
   :global([data-theme='dark']) .details a { background: #a9ebf2; color: #0b2a38; }
   :global([data-theme='dark']) .details a:hover { background: white; }
   .company { margin-block: clamp(4rem, 8vw, 7rem); display: grid; grid-template-columns: 37% 1fr; }
   .company p { margin-bottom: 1rem; font-size: 1.25rem; max-width: 55ch; }
-  .company div > a { font-size: 1.1rem; font-weight: 600; }
+  .company div > a { font-size: 1.1rem; font-family: var(--display); font-weight: 700; }
   @media (max-width: 760px) {
     .intro { grid-template-columns: 1fr; padding-block: 2.8rem 2rem; }
     h1 { font-size: clamp(2rem, 9.25vw, 3.7rem); max-width: 10.3em; }

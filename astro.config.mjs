@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://epicserve.com',
   // Index routes keep their slashes, other pages keep Jekyll's .html suffix.
-  build: { format: 'preserve' },
+  build: { format: 'preserve', inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       filter: url => !url.endsWith('/contact/sent') && !url.endsWith('/contact/sent/'),

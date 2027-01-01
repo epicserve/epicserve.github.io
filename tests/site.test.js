@@ -73,3 +73,11 @@ test('contact stays in the browser and the private inbox is absent even from fee
   expect(read('/contact/index.html')).toContain('action="https://contact.epicserve.com/" method="post"');
   expect(read('/sitemap-0.xml')).not.toContain('/contact/sent/');
 });
+
+test('the homepage loads the adaptive favicon and avoids a blocking stylesheet', () => {
+  const page = read('/index.html');
+  expect(page).toContain('href="/favicon.svg"');
+  expect(read('/favicon.svg')).toContain('prefers-color-scheme: dark');
+  expect(page).not.toContain('rel="stylesheet"');
+  expect(page).not.toContain('latin-600-normal');
+});
