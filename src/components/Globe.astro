@@ -1,0 +1,45 @@
+---
+const angles = Array.from({ length: 11 }, (_, i) => (i - 5) * Math.PI / 12);
+const stars = [[90, 107], [433, 69], [502, 241], [370, 373], [143, 340], [53, 227]];
+---
+<svg class="globe" viewBox="0 0 560 440" fill="none" aria-hidden="true">
+  <defs>
+    <radialGradient id="sphere" cx="30%" cy="22%" r="79%">
+      <stop stop-color="var(--paper)" />
+      <stop offset=".6" stop-color="var(--surface)" />
+      <stop offset="1" stop-color="var(--tint)" />
+    </radialGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="currentColor" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".45" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="edge"><rect width="560" height="440" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="560" height="440" fill="url(#dots)" mask="url(#edge)" opacity=".18"/>
+  {stars.map(([x,y]) => <path d={`M${x-5} ${y}h10m-5 -5v10`} stroke="currentColor" opacity=".48" stroke-width="1.5"/>)}
+  <g transform="translate(280 220) rotate(-29)">
+    <ellipse rx="268" ry="88" stroke="currentColor" stroke-dasharray="4 6" opacity=".45" />
+    <ellipse rx="240" ry="64" stroke="var(--accent)" stroke-width="2.5" />
+    <circle r="149" fill="url(#sphere)" stroke="currentColor" stroke-width="1.5" />
+    <g stroke="currentColor" opacity=".58" stroke-width="1.2">
+      {angles.map(a => <path d={`M0 -149 A${Math.abs(149*Math.sin(a))} 149 0 0 ${a > 0 ? 1 : 0} 0 149`} />)}
+      {angles.map(a => {
+        const x = 149 * Math.cos(a);
+        const y = 149 * Math.sin(a);
+        return <path d={`M${-x} ${y} q${x} ${x * .35} ${2*x} 0`} />;
+      })}
+    </g>
+    <path d="M-268 0a268 88 0 0 0 536 0" stroke="currentColor" stroke-dasharray="4 6" opacity=".45"/>
+    <path d="M-240 0a240 64 0 0 0 480 0" stroke="var(--accent)" stroke-width="3" />
+    <circle cx="-189" cy="39.45" r="10" fill="var(--accent)" stroke="var(--paper)" stroke-width="3" />
+    <circle cx="216" cy="-52" r="6" fill="currentColor"/>
+    <circle cx="70" cy="85" r="5.5" fill="currentColor" stroke="var(--paper)" stroke-width="2" />
+  </g>
+</svg>
+<style>
+  .globe { color: var(--brand); --tint: #d2dcfb; width: 100%; }
+  :global([data-theme='dark']) .globe { --tint: #2e407b; }
+</style>

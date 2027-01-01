@@ -1,0 +1,27 @@
+---
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import { dateLabel, pathFor, type Entry } from '../writing';
+import { site } from '../site';
+
+interface Props { entry: Entry }
+const { entry } = Astro.props;
+const { title, date, image } = entry.data;
+const { Content } = await render(entry);
+const byline = `${site.founder} · ${dateLabel(date)}`;
+---
+<Base title={`${title} | Epicserve`} description={`${title} by ${site.founder}, published ${dateLabel(date)}.`} path={pathFor(entry)} image={image?.path} article>
+  <article class="wrap reading prose">
+    <a href="/writing/">Writing archive</a>
+    <h1>{title}</h1>
+    <p class="byline">{byline}</p>
+    {image && <figure>
+      <img src={image.path} alt={image.alt} />
+      {image.caption && <figcaption>{image.caption}</figcaption>}
+    </figure>}
+    <Content />
+  </article>
+</Base>
+<style>
+  .byline { color: var(--muted); font-size: 1rem; }
+</style>

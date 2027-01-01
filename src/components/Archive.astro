@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { dateLabel, published, pathFor } from '../writing';
+
+interface Props { notesOnly?: boolean }
+const { notesOnly } = Astro.props;
+const entries = await published(notesOnly ? 'til' : undefined);
+const title = notesOnly ? 'Today I Learned' : 'Writing';
+---
+<Base title={`${title} | Epicserve`} description="Technical articles and short notes by Brent O’Connor on Python, Django, and web development.">
+  <div class="wrap reading">
+    <h1>{title}</h1>
+    <p>{notesOnly ? 'Short notes' : 'Articles and short notes'} by Brent O’Connor. {notesOnly && <a href="/writing/">All writing</a>}</p>
+    <ul>
+      {entries.map(entry => <li>
+        <time datetime={entry.data.date.toISOString()}>{dateLabel(entry.data.date)}</time>
+        {entry.data.kind === 'til' && !notesOnly && <span>Today I Learned</span>}
+        <h2><a href={pathFor(entry)}>{entry.data.title}</a></h2>
+      </li>)}
+    </ul>
+    <p>Subscribe to {!notesOnly && <><a href="/feed.xml">articles</a> or </>}<a href="/feed/til.xml">Today I Learned</a> via Atom.</p>
+  </div>
+</Base>
+<style>
+  p { font-size: 1.12rem; margin-top: 1rem; }
+  ul { list-style: none; padding: 0; margin-block: 2.5rem; }
+  li { padding-block: 1.35rem; border-top: 1px solid var(--line); color: var(--muted); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  span { margin-left: 1rem; }
+  h2 { margin-top: .35rem; font-size: 1.4rem; line-height: 1.35; letter-spacing: -.02em; }
+  h2 a { text-decoration: none; }
+</style>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://epicserve.com/sitemap-index.xml

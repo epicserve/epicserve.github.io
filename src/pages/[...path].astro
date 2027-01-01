@@ -1,0 +1,12 @@
+---
+import Article from '../layouts/Article.astro';
+import { pathFor, published } from '../writing';
+
+export async function getStaticPaths() {
+  return (await published('post')).map(entry => ({
+    params: { path: pathFor(entry).slice(1, -5) },
+    props: { entry },
+  }));
+}
+---
+<Article entry={Astro.props.entry} />

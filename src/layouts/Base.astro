@@ -1,0 +1,103 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '../styles/global.css';
+import Logo from '../components/Logo.astro';
+import { site } from '../site';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+  image?: string;
+  article?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description, path = Astro.url.pathname, image, article, noindex } = Astro.props;
+const canonical = new URL(path, Astro.site);
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  legalName: site.legalName || undefined,
+  url: Astro.site,
+  email: site.email,
+  foundingDate: '2003',
+  founder: { '@type': 'Person', name: site.founder },
+  logo: new URL('/assets/images/favicon/android-chrome-512x512.png', Astro.site),
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/assets/images/favicon/favicon.ico" />
+    <link rel="apple-touch-icon" href="/assets/images/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" type="application/atom+xml" title="Epicserve" href="/feed.xml" />
+    <link rel="alternate" type="application/atom+xml" title="Today I Learned" href="/feed/til.xml" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image ?? '/assets/images/epicserve-default-social-share-logo.png', Astro.site)} />
+    {path === '/' && <script type="application/ld+json" set:html={JSON.stringify(organization)} />}
+    <script is:inline>
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+      const root = document.documentElement;
+      let preference;
+      try { preference = localStorage.getItem('theme'); } catch {}
+      function applyTheme() {
+        root.dataset.theme = preference || (systemTheme.matches ? 'dark' : 'light');
+        document.querySelector('#theme')?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      }
+      applyTheme();
+      systemTheme.addEventListener('change', applyTheme);
+      document.addEventListener('DOMContentLoaded', () => {
+        const button = document.querySelector('#theme');
+        button.hidden = false;
+        applyTheme();
+        button.addEventListener('click', () => {
+          preference = root.dataset.theme === 'light' ? 'dark' : 'light';
+          try { localStorage.setItem('theme', preference); } catch {}
+          applyTheme();
+        });
+      });
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="/" aria-label="Epicserve home"><Logo /></a>
+      <nav aria-label="Main">
+        <a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+        <a href={`mailto:${site.email}`}>Contact</a>
+        <button id="theme" type="button" hidden aria-label="Dark mode" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <path class="light-only" d="M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z" />
+            <g class="dark-only">
+              <circle cx="12" cy="12" r="4.2"/>
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>
+            </g>
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()} {site.legalName || site.name}</span>
+      <nav aria-label="Footer">
+        <a href="/writing/">Writing</a>
+        <a href={site.github}>GitHub</a>
+        <a href={`mailto:${site.email}`}>Contact</a>
+      </nav>
+    </footer>
+  </body>
+</html>

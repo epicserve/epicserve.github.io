@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site';
+---
+<Base title="About Epicserve" description="Brent O’Connor started Epicserve in 2003. Learn about the software and open-source work behind the company.">
+  <article class="wrap reading prose">
+    <h1>About Epicserve</h1>
+    <p>I’m Brent O’Connor. I started Epicserve in 2003 as a home for my freelance work building websites and web applications.</p>
+    <p>The name comes from two ideas. “Epic” was how I wanted the work to turn out. “Serve” was how I wanted to do it. Even when I came in as a contractor, I wanted to be part of the team.</p>
+    <h2>Building software</h2>
+    <p>Today, Epicserve is an independent software company. One problem I’m working on is how a small team can share on-call duty. When a service goes down at three in the morning, who needs to wake up? And who can take over if they don’t answer?</p>
+    <p>That’s what <a href="https://pagerhound.com/">Pager Hound</a> does. It keeps track of the schedule and pages the right person when a monitoring tool sends an alert.</p>
+    <h2>Sharing the work</h2>
+    <p>Starting a new web application involves a lot of familiar decisions. Over the years I’ve collected my answers in <a href={site.djangoBaseSite}>Django Base Site</a>, an open-source template that other developers can use to start their own projects.</p>
+    <p>I’ve also kept an <a href="/writing/">archive of articles and notes</a> about things I’ve learned along the way.</p>
+    <h2>Get in touch</h2>
+    <p>You can reach me directly at <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  </article>
+</Base>
