@@ -153,6 +153,8 @@ const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstil
   }
   button:hover { background: var(--heading); text-decoration: underline 2px var(--accent); text-underline-offset: .25em; }
   button:disabled { cursor: wait; }
+  /* The widget's right border is cut off when its width isn't a whole number of pixels. */
+  #turnstile { width: round(down, 100%, 1px); }
   #turnstile:not(:empty) { margin-bottom: 1.3rem; }
   .noscript { margin-bottom: 1.25rem; }
   #error:not(:empty) { border-left: 3px solid var(--accent); padding-left: .75rem; margin-bottom: 1.25rem; }
