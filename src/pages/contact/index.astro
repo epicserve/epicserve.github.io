@@ -63,16 +63,51 @@ const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstil
   }
   let turnstile: Turnstile | undefined;
   let widget: string;
+  let unavailable = false;
+  // The visitor pressed Send before the check finished, so the message goes as soon as it does.
+  let waiting = false;
+
+  function setBusy(busy: boolean) {
+    button.disabled = busy;
+    button.textContent = busy ? 'Sending…' : 'Send message';
+  }
+  function askForCheck() {
+    setBusy(false);
+    error.textContent = 'Complete the check above the button, and your message will be sent.';
+  }
+  function giveUp(message: string) {
+    if (waiting) setBusy(false);
+    waiting = false;
+    error.textContent = message;
+  }
 
   const api = document.createElement('script');
   api.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-  api.onerror = () => { error.textContent = blocked; };
+  api.onerror = () => {
+    unavailable = true;
+    giveUp(blocked);
+  };
   api.onload = () => {
     turnstile = (window as unknown as { turnstile: Turnstile }).turnstile;
     // Adds a hidden cf-turnstile-response field to the form once the visitor passes.
     widget = turnstile.render(check, {
       sitekey: check.dataset.sitekey,
       action: 'contact',
+      // Most visitors never see the widget. It only appears if Cloudflare needs them to do something.
+      appearance: 'interaction-only',
+      'before-interactive-callback': () => {
+        check.classList.add('shown');
+        if (waiting) askForCheck();
+      },
+      callback: () => {
+        if (!waiting) return;
+        waiting = false;
+        setBusy(false);
+        form.requestSubmit();
+      },
+      'error-callback': () => {
+        if (waiting) giveUp('The spam check didn’t work. Reload the page and try again.');
+      },
       // The flexible widget is never narrower than 300px, which is too wide for the smallest phones.
       size: check.clientWidth < 300 ? 'compact' : 'flexible',
       theme: document.documentElement.dataset.theme,
@@ -86,11 +121,14 @@ const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstil
     const body = new URLSearchParams();
     new FormData(form).forEach((value, name) => body.append(name, String(value)));
     if (!body.get('cf-turnstile-response')) {
-      error.textContent = turnstile ? 'Please wait for the check above the button to finish, then try again.' : blocked;
+      if (unavailable) return giveUp(blocked);
+      waiting = true;
+      if (check.classList.contains('shown')) return askForCheck();
+      setBusy(true);
+      error.textContent = '';
       return;
     }
-    button.disabled = true;
-    button.textContent = 'Sending…';
+    setBusy(true);
     error.textContent = '';
     try {
       const response = await fetch(form.action, {
@@ -112,9 +150,9 @@ const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstil
       error.textContent = 'We couldn’t confirm delivery. Check your connection and try again.';
     } finally {
       // A token only works once, so another attempt needs a new one.
+      check.classList.remove('shown');
       turnstile?.reset(widget);
-      button.disabled = false;
-      button.textContent = 'Send message';
+      setBusy(false);
     }
   });
 </script>
@@ -155,7 +193,7 @@ const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstil
   button:disabled { cursor: wait; }
   /* The widget's right border is cut off when its width isn't a whole number of pixels. */
   #turnstile { width: round(down, 100%, 1px); }
-  #turnstile:not(:empty) { margin-bottom: 1.3rem; }
+  #turnstile.shown { margin-bottom: 1.3rem; }
   .noscript { margin-bottom: 1.25rem; }
   #error:not(:empty) { border-left: 3px solid var(--accent); padding-left: .75rem; margin-bottom: 1.25rem; }
   section { padding: 2rem; background: var(--surface); border-radius: 1rem; }
