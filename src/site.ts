@@ -2,6 +2,8 @@ export const site = {
   name: 'Epicserve',
   legalName: '',
   founder: 'Brent O’Connor',
+  // Public. Comes from `just terraform output -raw contact_turnstile_sitekey` in epicserve-ops.
+  turnstileSitekey: '0x4AAAAAAHOFfhicluXflIlT',
   djangoBaseSite: 'https://github.com/epicserve/django-base-site',
 };
 

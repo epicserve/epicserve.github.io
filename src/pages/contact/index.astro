@@ -1,5 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { site } from '../../site';
+
+// The real widget only runs on epicserve.com. Cloudflare's test key always passes, on any domain.
+const sitekey = import.meta.env.DEV ? '1x00000000000000000000AA' : site.turnstileSitekey;
 ---
 <Base title="Contact Epicserve" description="Send a question or feedback directly to Brent O’Connor, founder of Epicserve.">
   <div class="wrap contact">
@@ -32,6 +36,8 @@ import Base from '../../layouts/Base.astro';
         <label>Message
           <textarea name="message" rows="6" maxlength="5000" required></textarea>
         </label>
+        <div id="turnstile" data-sitekey={sitekey}></div>
+        <noscript><p class="noscript">Turn on JavaScript to send a message. The form needs it to keep out spam.</p></noscript>
         <p id="error" role="alert"></p>
         <button type="submit">Send message</button>
       </form>
@@ -48,16 +54,45 @@ import Base from '../../layouts/Base.astro';
   const button = form.querySelector('button')!;
   const error = document.querySelector<HTMLElement>('#error')!;
   const confirmation = document.querySelector<HTMLElement>('#confirmation')!;
+  const check = document.querySelector<HTMLElement>('#turnstile')!;
+  const blocked = 'The spam check couldn’t load. Turn off any content blocker for this page, then reload it.';
+
+  interface Turnstile {
+    render(container: HTMLElement, options: Record<string, unknown>): string;
+    reset(widget: string): void;
+  }
+  let turnstile: Turnstile | undefined;
+  let widget: string;
+
+  const api = document.createElement('script');
+  api.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  api.onerror = () => { error.textContent = blocked; };
+  api.onload = () => {
+    turnstile = (window as unknown as { turnstile: Turnstile }).turnstile;
+    // Adds a hidden cf-turnstile-response field to the form once the visitor passes.
+    widget = turnstile.render(check, {
+      sitekey: check.dataset.sitekey,
+      action: 'contact',
+      // The flexible widget is never narrower than 300px, which is too wide for the smallest phones.
+      size: check.clientWidth < 300 ? 'compact' : 'flexible',
+      theme: document.documentElement.dataset.theme,
+    });
+  };
+  document.head.append(api);
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (button.disabled) return;
+    const body = new URLSearchParams();
+    new FormData(form).forEach((value, name) => body.append(name, String(value)));
+    if (!body.get('cf-turnstile-response')) {
+      error.textContent = turnstile ? 'Please wait for the check above the button to finish, then try again.' : blocked;
+      return;
+    }
     button.disabled = true;
     button.textContent = 'Sending…';
     error.textContent = '';
     try {
-      const body = new URLSearchParams();
-      new FormData(form).forEach((value, name) => body.append(name, String(value)));
       const response = await fetch(form.action, {
         method: 'POST',
         headers: { Accept: 'application/json' },
@@ -76,6 +111,8 @@ import Base from '../../layouts/Base.astro';
     } catch {
       error.textContent = 'We couldn’t confirm delivery. Check your connection and try again.';
     } finally {
+      // A token only works once, so another attempt needs a new one.
+      turnstile?.reset(widget);
       button.disabled = false;
       button.textContent = 'Send message';
     }
@@ -116,6 +153,8 @@ import Base from '../../layouts/Base.astro';
   }
   button:hover { background: var(--heading); text-decoration: underline 2px var(--accent); text-underline-offset: .25em; }
   button:disabled { cursor: wait; }
+  #turnstile:not(:empty) { margin-bottom: 1.3rem; }
+  .noscript { margin-bottom: 1.25rem; }
   #error:not(:empty) { border-left: 3px solid var(--accent); padding-left: .75rem; margin-bottom: 1.25rem; }
   section { padding: 2rem; background: var(--surface); border-radius: 1rem; }
   section p { font-size: 1.1rem; margin-bottom: 1rem; }

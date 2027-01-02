@@ -45,4 +45,4 @@ For a routine rollback, revert the faulty change on main and let the workflow pu
 
 ## Contact
 
-The form posts to the Cloudflare Worker at `https://contact.epicserve.com/`. Its source and domain are managed in the private epicserve-ops repository. Keep the destination in the Worker secret. The Worker only accepts the production origin, so mock the endpoint when testing the form locally. With JavaScript off, successful posts redirect to `/contact/sent/`.
+The form posts to the Cloudflare Worker at `https://contact.epicserve.com/`. Its source and domain are managed in the private epicserve-ops repository. Keep the destination in the Worker secret. The Worker only accepts the production origin, so mock the endpoint when testing the form locally. The form needs JavaScript for its Cloudflare Turnstile check. `bun run dev` uses Cloudflare's test key, which always passes. The real sitekey is `turnstileSitekey` in `src/site.ts`, and the build's tests fail without it.

@@ -74,6 +74,10 @@ test('contact stays in the browser and the private inbox is absent even from fee
   expect(read('/sitemap-0.xml')).not.toContain('/contact/sent/');
 });
 
+test('the contact form has a real Turnstile sitekey, not a blank or test one', () => {
+  expect(read('/contact/index.html')).toMatch(/id="turnstile" data-sitekey="0x[\w-]+"/);
+});
+
 test('the homepage loads the adaptive favicon and avoids a blocking stylesheet', () => {
   const page = read('/index.html');
   expect(page).toContain('href="/favicon.svg"');
